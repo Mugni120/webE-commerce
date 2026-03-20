@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kopi Kenangan Senja - Premium Coffee Experience</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <script src="https://unpkg.com/feather-icons"></script>
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loading-screen">
+    <div class="loader">
+      <div class="coffee-cup">
+        <div class="steam steam-1"></div>
+        <div class="steam steam-2"></div>
+        <div class="steam steam-3"></div>
+      </div>
+      <p>Memuat Kenangan...</p>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#" class="navbar-logo">
+        <span class="logo-icon">☕</span>
+        <span class="logo-text">kenangan<span class="highlight">senja</span></span>
+      </a>
+
+      <div class="navbar-nav" id="navbar-nav">
+        <a href="#home" class="nav-link active">Beranda</a>
+        <a href="#about" class="nav-link">Tentang</a>
+        
+        <!-- Dropdown Menu -->
+        <div class="nav-dropdown">
+          <a href="#products" class="nav-link dropdown-toggle">
+            Produk
+            <i data-feather="chevron-down" class="dropdown-icon"></i>
+          </a>
+          <div class="dropdown-menu">
+            <div class="dropdown-content">
+              <div class="dropdown-category">
+                <h4>Minuman</h4>
+                <a href="#menu" data-filter="coffee" onclick="filterFromNav('coffee')">Kopi</a>
+                <a href="#menu" data-filter="non-coffee" onclick="filterFromNav('non-coffee')">Non-Kopi</a>
+                <a href="#menu" data-filter="signature" onclick="filterFromNav('signature')">Signature</a>
+              </div>
+              <div class="dropdown-category">
+                <h4>Makanan</h4>
+                <a href="#menu" data-filter="pastry" onclick="filterFromNav('pastry')">Pastry</a>
+                <a href="#menu" data-filter="cake" onclick="filterFromNav('cake')">Cake</a>
+                <a href="#menu" data-filter="heavy" onclick="filterFromNav('heavy')">Heavy Meal</a>
+              </div>
+              <div class="dropdown-category">
+                <h4>Biji Kopi</h4>
+                <a href="#menu" data-filter="beans" onclick="filterFromNav('beans')">Single Origin</a>
+                <a href="#menu" data-filter="blend" onclick="filterFromNav('blend')">House Blend</a>
+                <a href="#menu" data-filter="equipment" onclick="filterFromNav('equipment')">Equipment</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a href="#menu" class="nav-link">Menu</a>
+        <a href="#testimonials" class="nav-link">Testimoni</a>
+        <a href="#contact" class="nav-link">Kontak</a>
+      </div>
+
+      <div class="navbar-actions">
+        <button class="icon-btn" id="search-toggle" aria-label="Search">
+          <i data-feather="search"></i>
+        </button>
+        
+        <button class="icon-btn cart-btn" id="cart-toggle" aria-label="Cart">
+          <i data-feather="shopping-bag"></i>
+          <span class="cart-badge" id="cart-count">0</span>
+        </button>
+        
+        <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Menu">
+          <i data-feather="menu"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search Overlay -->
+    <div class="search-overlay" id="search-overlay">
+      <div class="search-container">
+        <input type="search" id="search-input" placeholder="Cari menu favorit Anda..." autocomplete="off">
+        <button class="search-close" id="search-close">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <div class="search-results" id="search-results"></div>
+    </div>
+  </nav>
+
+  <!-- Cart Sidebar -->
+  <div class="cart-sidebar" id="cart-sidebar">
+    <div class="cart-header">
+      <h3>Keranjang Belanja</h3>
+      <button class="close-btn" id="close-cart">
+        <i data-feather="x"></i>
+      </button>
+    </div>
+    
+    <div class="cart-items" id="cart-items">
+      <div class="empty-cart">
+        <i data-feather="shopping-bag"></i>
+        <p>Keranjang masih kosong</p>
+        <span>Yuk, jelajahi menu kami!</span>
+      </div>
+    </div>
+    
+    <div class="cart-footer" id="cart-footer" style="display: none;">
+      <div class="cart-summary">
+        <div class="summary-item">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">IDR 0</span>
+        </div>
+        <div class="summary-item">
+          <span>Pajak (10%)</span>
+          <span id="cart-tax">IDR 0</span>
+        </div>
+        <div class="summary-item">
+          <span>Ongkir</span>
+          <span id="cart-shipping">IDR 0</span>
+        </div>
+        <div class="summary-item discount" id="discount-row" style="display: none;">
+          <span>Diskon</span>
+          <span id="cart-discount">-IDR 0</span>
+        </div>
+        <div class="summary-item total">
+          <span>Total</span>
+          <span id="cart-total">IDR 0</span>
+        </div>
+      </div>
+      
+      <div class="promo-code">
+        <input type="text" id="promo-input" placeholder="Kode promo (contoh: SENJA20)">
+        <button class="btn-apply" id="apply-promo">Apply</button>
+      </div>
+      
+      <button class="btn-checkout" id="checkout-btn">
+        <span>Checkout Sekarang</span>
+        <i data-feather="arrow-right"></i>
+      </button>
+    </div>
+  </div>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <div class="hero-bg">
+      <div class="hero-image"></div>
+      <div class="hero-overlay"></div>
+    </div>
+    
+    <div class="hero-content">
+      <div class="hero-badge">
+        <i data-feather="star"></i>
+        <span>Best Seller 2024</span>
+      </div>
+      
+      <h1 class="hero-title">
+        Rasakan Kehangatan<br>
+        <span class="gradient-text">Setiap Tegukan</span>
+      </h1>
+      <p class="hero-desc">
+        Nikmati pengalaman kopi premium dengan biji pilihan dari petani lokal Indonesia. 
+        Setiap cangkir adalah cerita, setiap tegukan adalah kenangan.
+      </p>
+      <div class="hero-actions">
+        <a href="#menu" class="btn-primary">
+          <span>Jelajahi Menu</span>
+          <i data-feather="arrow-down"></i>
+        </a>
+        <button class="btn-secondary" id="play-video-btn">
+          <i data-feather="play-circle"></i>
+          <span>Tonton Video</span>
+        </button>
+      </div>
+      
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number" data-target="50">0</span>
+          <span class="stat-label">Varian Menu</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="10000">0</span>
+          <span class="stat-label">Pelanggan Puas</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="25">0</span>
+          <span class="stat-label">Mitra Petani</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-indicator">
+      <div class="mouse">
+        <div class="wheel"></div>
+      </div>
+      <span>Scroll untuk menjelajah</span>
+    </div>
+  </section>
+
+  <!-- Best Seller Section (Hanya Best Seller) -->
+  <section class="best-seller section-padding" id="best-seller">
+    <div class="container">
+      <div class="section-header centered">
+        <span class="section-subtitle">Paling Laris</span>
+        <h2 class="section-title">Menu <span class="highlight">Best Seller</span></h2>
+        <p class="section-desc">Pilihan favorit pelanggan kami yang wajib Anda coba</p>
+      </div>
+      
+      <div class="best-seller-grid" id="best-seller-grid">
+        <!-- Best seller items will be injected by JS -->
+      </div>
+      
+      <div class="text-center" style="margin-top: 3rem;">
+        <a href="#menu" class="btn-outline">
+          <span>Lihat Semua Menu</span>
+          <i data-feather="arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="about section-padding" id="about">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-subtitle">Tentang Kami</span>
+        <h2 class="section-title">Kisah di Balik Setiap <span class="highlight">Cangkir</span></h2>
+      </div>
+      
+      <div class="about-grid">
+        <div class="about-image-wrapper">
+          <div class="about-image">
+            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800" alt="Coffee Shop Interior" loading="lazy">
+          </div>
+          <div class="experience-badge">
+            <span class="years">5+</span>
+            <span class="text">Tahun<br>Pengalaman</span>
+          </div>
+        </div>
+        
+        <div class="about-content">
+          <div class="about-tabs">
+            <button class="tab-btn active" data-tab="story">Cerita Kami</button>
+            <button class="tab-btn" data-tab="mission">Misi</button>
+            <button class="tab-btn" data-tab="vision">Visi</button>
+          </div>
+          
+          <div class="tab-content active" id="story">
+            <h3>Dari Hati, Untuk Indonesia</h3>
+            <p>Kopi Kenangan Senja lahir dari passion mendalam terhadap kopi Nusantara. Berawal dari sebuah kedai kecil di Bandung, kini kami hadir untuk memperkenalkan kekayaan rasa kopi lokal ke seluruh penjuru.</p>
+            <p>Setiap biji kopi yang kami gunakan dipetik langsung dari petani mitra kami di Gayo, Toraja, dan Kintamani dengan proses pengolahan yang berkelanjutan.</p>
+          </div>
+          
+          <div class="tab-content" id="mission">
+            <h3>Memberdayakan Petani Lokal</h3>
+            <p>Misi kami adalah menciptakan ekosistem kopi yang adil dan berkelanjutan. Kami bekerja sama langsung dengan 25+ petani kopi di Indonesia untuk memastikan mereka mendapatkan harga yang layak.</p>
+            <p>Setiap pembelian Anda berkontribusi pada kesejahteraan petani dan pelestarian lingkungan.</p>
+          </div>
+          
+          <div class="tab-content" id="vision">
+            <h3>Menjadi Icon Kopi Nusantara</h3>
+            <p>Kami bermimpi menjadikan kopi Indonesia dikenal dunia sebagai salah satu yang terbaik. Melalui inovasi dan preservasi tradisi, kami terus mengembangkan varian kopi yang unik dan berkualitas premium.</p>
+          </div>
+          
+          <div class="about-features">
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i data-feather="award"></i>
+              </div>
+              <div class="feature-text">
+                <h4>Kualitas Premium</h4>
+                <p>Biji kopi grade A</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i data-feather="truck"></i>
+              </div>
+              <div class="feature-text">
+                <h4>Pengiriman Cepat</h4>
+                <p>Sampai dalam 24 jam</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i data-feather="refresh-cw"></i>
+              </div>
+              <div class="feature-text">
+                <h4>Garansi Rasa</h4>
+                <p>Uang kembali jika tidak puas</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full Menu Section -->
+  <section class="menu section-padding" id="menu">
+    <div class="container">
+      <div class="section-header centered">
+        <span class="section-subtitle">Menu Lengkap</span>
+        <h2 class="section-title">Semua <span class="highlight">Pilihan</span> Kami</h2>
+        
+        <div class="filter-tabs">
+          <button class="filter-btn active" data-filter="all">Semua</button>
+          <button class="filter-btn" data-filter="coffee">Kopi</button>
+          <button class="filter-btn" data-filter="non-coffee">Non-Kopi</button>
+          <button class="filter-btn" data-filter="signature">Signature</button>
+          <button class="filter-btn" data-filter="pastry">Pastry</button>
+          <button class="filter-btn" data-filter="cake">Cake</button>
+          <button class="filter-btn" data-filter="heavy">Heavy Meal</button>
+          <button class="filter-btn" data-filter="beans">Biji Kopi</button>
+          <button class="filter-btn" data-filter="equipment">Equipment</button>
+        </div>
+      </div>
+      
+      <div class="menu-grid" id="menu-grid">
+        <!-- Items will be injected by JS -->
+      </div>
+      
+      <div class="load-more">
+        <button class="btn-outline" id="load-more-btn">
+          <span>Muat Lebih Banyak</span>
+          <i data-feather="chevron-down"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Products Slider -->
+  <section class="products section-padding" id="products">
+    <div class="container">
+      <div class="section-header flex-header">
+        <div>
+          <span class="section-subtitle">Produk Unggulan</span>
+          <h2 class="section-title">Biji Kopi <span class="highlight">Pilihan</span></h2>
+        </div>
+        <a href="#menu" class="btn-text">
+          Lihat Semua <i data-feather="arrow-right"></i>
+        </a>
+      </div>
+      
+      <div class="products-slider" id="products-slider">
+        <!-- Products will be injected by JS -->
+      </div>
+      
+      <div class="slider-controls">
+        <button class="slider-btn prev" id="slider-prev">
+          <i data-feather="chevron-left"></i>
+        </button>
+        <div class="slider-dots" id="slider-dots"></div>
+        <button class="slider-btn next" id="slider-next">
+          <i data-feather="chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials section-padding" id="testimonials">
+    <div class="container">
+      <div class="section-header centered">
+        <span class="section-subtitle">Testimoni</span>
+        <h2 class="section-title">Apa Kata <span class="highlight">Mereka</span></h2>
+      </div>
+      
+      <div class="testimonials-grid" id="testimonials-grid">
+        <div class="testimonial-card featured">
+          <div class="quote-icon">
+            <i data-feather="quote"></i>
+          </div>
+          <p class="testimonial-text">"Kopi terbaik yang pernah saya coba! Gayo Honey-nya memiliki after taste yang luar biasa. Pengiriman juga sangat cepat dan packaging-nya premium."</p>
+          <div class="testimonial-author">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" alt="Customer" class="author-avatar">
+            <div class="author-info">
+              <h4>Andi Wijaya</h4>
+              <span>Coffee Enthusiast</span>
+              <div class="stars">
+                <i data-feather="star" class="filled"></i>
+                <i data-feather="star" class="filled"></i>
+                <i data-feather="star" class="filled"></i>
+                <i data-feather="star" class="filled"></i>
+                <i data-feather="star" class="filled"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="testimonial-card">
+          <p class="testimonial-text">"Latte art-nya cantik dan rasanya pas. Tempatnya cozy banget untuk kerja atau meeting."</p>
+          <div class="testimonial-author">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" alt="Customer" class="author-avatar">
+            <div class="author-info">
+              <h4>Sarah Amelia</h4>
+              <span>Freelance Designer</span>
+              <div class="stars">
+                <i data-feather="star" class="filled"></i>
+                <i data-feather="star" class="filled"></i>
+                <i data-feather="star" class="filled"></i>
+                <i data-feather="star" class="filled"></i>
+                <i data-feather="star" class="filled"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="testimonial-card">
+          <p class="testimonial-text">"Saya langganan biji kopi bulanan. Kualitasnya konsisten dan pelayanannya top markotop!"</p>
+          <div class="testimonial-author">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100" alt="Customer" class="author-avatar">
+            <div class="author-info">
+              <h4>Budi Santoso</h4>
+              <span>Owner Cafe</span>
+              <div class="stars">
+                <i data-feather="star" class="filled"></i>
+                <i data-feather="star" class="filled"></i>
+                <i data-feather="star" class="filled"></i>
+                <i data-feather="star" class="filled"></i>
+                <i data-feather="star"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="newsletter">
+    <div class="container">
+      <div class="newsletter-content">
+        <div class="newsletter-text">
+          <h3>Dapatkan Promo Eksklusif!</h3>
+          <p>Berlangganan newsletter kami dan dapatkan diskon 20% untuk pembelian pertama.</p>
+        </div>
+        <form class="newsletter-form" id="newsletter-form">
+          <input type="email" placeholder="Masukkan email Anda" required>
+          <button type="submit" class="btn-primary">
+            <span>Berlangganan</span>
+            <i data-feather="send"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="contact section-padding" id="contact">
+    <div class="container">
+      <div class="section-header centered">
+        <span class="section-subtitle">Hubungi Kami</span>
+        <h2 class="section-title">Mari <span class="highlight">Terhubung</span></h2>
+      </div>
+      
+      <div class="contact-grid">
+        <div class="contact-info">
+          <div class="info-card">
+            <div class="info-icon">
+              <i data-feather="map-pin"></i>
+            </div>
+            <div class="info-content">
+              <h4>Lokasi</h4>
+              <p>Jl. Braga No. 123<br>Bandung, Jawa Barat 40111</p>
+            </div>
+          </div>
+          
+          <div class="info-card">
+            <div class="info-icon">
+              <i data-feather="clock"></i>
+            </div>
+            <div class="info-content">
+              <h4>Jam Operasional</h4>
+              <p>Senin - Jumat: 08.00 - 22.00<br>Sabtu - Minggu: 09.00 - 23.00</p>
+            </div>
+          </div>
+          
+          <div class="info-card">
+            <div class="info-icon">
+              <i data-feather="phone"></i>
+            </div>
+            <div class="info-content">
+              <h4>Kontak</h4>
+              <p>+62 812 3456 7890<br>senjaKenangan@gmail.com</p>
+            </div>
+          </div>
+          
+          <div class="social-links">
+            <a href="#" class="social-link" aria-label="Instagram">
+              <i data-feather="instagram"></i>
+            </a>
+            <a href="#" class="social-link" aria-label="Twitter">
+              <i data-feather="twitter"></i>
+            </a>
+            <a href="#" class="social-link" aria-label="Facebook">
+              <i data-feather="facebook"></i>
+            </a>
+            <a href="#" class="social-link" aria-label="WhatsApp">
+              <i data-feather="message-circle"></i>
+            </a>
+          </div>
+        </div>
+        
+        <form class="contact-form" id="contact-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="contact-name">Nama Lengkap</label>
+              <input type="text" id="contact-name" required placeholder="John Doe">
+            </div>
+            <div class="form-group">
+              <label for="contact-email">Email</label>
+              <input type="email" id="contact-email" required placeholder="john@example.com">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="contact-subject">Subjek</label>
+            <select id="contact-subject" required>
+              <option value="">Pilih subjek</option>
+              <option value="order">Pertanyaan Pesanan</option>
+              <option value="product">Informasi Produk</option>
+              <option value="partnership">Kerjasama</option>
+              <option value="other">Lainnya</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="contact-message">Pesan</label>
+            <textarea id="contact-message" rows="5" required placeholder="Tulis pesan Anda di sini..."></textarea>
+          </div>
+          
+          <button type="submit" class="btn-primary btn-full">
+            <span>Kirim Pesan</span>
+            <i data-feather="send"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="footer-logo">
+            <span class="logo-icon">☕</span>
+            <span>kenangan<span class="highlight">senja</span></span>
+          </a>
+          <p>Menyajikan kopi terbaik dari biji pilihan Nusantara sejak 2020. Setiap tegukan adalah kenangan.</p>
+          <div class="payment-methods">
+            <span>Metode Pembayaran:</span>
+            <div class="payment-icons">
+              <div class="payment-icon">VISA</div>
+              <div class="payment-icon">MC</div>
+              <div class="payment-icon">GOPAY</div>
+              <div class="payment-icon">OVO</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="footer-links">
+          <h4>Menu Cepat</h4>
+          <ul>
+            <li><a href="#about">Tentang Kami</a></li>
+            <li><a href="#menu">Menu</a></li>
+            <li><a href="#products">Produk</a></li>
+            <li><a href="#contact">Kontak</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-links">
+          <h4>Layanan</h4>
+          <ul>
+            <li><a href="#">Catering</a></li>
+            <li><a href="#">Reseller</a></li>
+            <li><a href="#">Franchise</a></li>
+            <li><a href="#">Corporate Gift</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-links">
+          <h4>Bantuan</h4>
+          <ul>
+            <li><a href="#">FAQ</a></li>
+            <li><a href="#">Syarat & Ketentuan</a></li>
+            <li><a href="#">Kebijakan Privasi</a></li>
+            <li><a href="#">Lacak Pesanan</a></li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <p>&copy; 2026 Kopi Kenangan Senja. All rights reserved.</p>
+        <p>Made with <i data-feather="heart" class="heart-icon"></i> in Bandung</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Video Modal -->
+  <div class="modal video-modal" id="video-modal">
+    <div class="modal-content-wrapper video-wrapper">
+      <button class="modal-close" id="video-close">
+        <i data-feather="x"></i>
+      </button>
+      <div class="video-container">
+        <iframe id="video-iframe" width="100%" height="100%" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div class="modal" id="product-modal">
+    <div class="modal-content-wrapper">
+      <button class="modal-close" id="modal-close">
+        <i data-feather="x"></i>
+      </button>
+      <div class="modal-body" id="modal-body">
+        <!-- Content injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal" id="checkout-modal">
+    <div class="modal-content-wrapper checkout-wrapper">
+      <div class="checkout-header">
+        <h3>Checkout</h3>
+        <button class="modal-close" id="checkout-close">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      
+      <div class="checkout-steps">
+        <div class="step active" data-step="1">
+          <span class="step-number">1</span>
+          <span class="step-label">Pengiriman</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" data-step="2">
+          <span class="step-number">2</span>
+          <span class="step-label">Pembayaran</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" data-step="3">
+          <span class="step-number">3</span>
+          <span class="step-label">Konfirmasi</span>
+        </div>
+      </div>
+      
+      <form class="checkout-form" id="checkout-form">
+        <!-- Step 1: Shipping -->
+        <div class="checkout-step-content active" data-step-content="1">
+          <div class="form-group">
+            <label>Nama Penerima</label>
+            <input type="text" required placeholder="Nama lengkap">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>No. Telepon</label>
+              <input type="tel" required placeholder="0812xxxxxxx">
+            </div>
+            <div class="form-group">
+              <label>Kode Pos</label>
+              <input type="text" required placeholder="40111">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Alamat Lengkap</label>
+            <textarea rows="3" required placeholder="Nama jalan, nomor rumah, RT/RW"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Catatan Pengiriman (Opsional)</label>
+            <input type="text" placeholder="Rumah warna hijau, depan masjid">
+          </div>
+        </div>
+        
+        <!-- Step 2: Payment -->
+        <div class="checkout-step-content" data-step-content="2">
+          <div class="payment-methods">
+            <label class="payment-option">
+              <input type="radio" name="payment" value="transfer" checked>
+              <div class="payment-card">
+                <div class="payment-info">
+                  <i data-feather="credit-card"></i>
+                  <div>
+                    <strong>Transfer Bank</strong>
+                    <span>BCA, Mandiri, BNI</span>
+                  </div>
+                </div>
+                <div class="check-icon"></div>
+              </div>
+            </label>
+            
+            <label class="payment-option">
+              <input type="radio" name="payment" value="ewallet">
+              <div class="payment-card">
+                <div class="payment-info">
+                  <i data-feather="smartphone"></i>
+                  <div>
+                    <strong>E-Wallet</strong>
+                    <span>GoPay, OVO, DANA</span>
+                  </div>
+                </div>
+                <div class="check-icon"></div>
+              </div>
+            </label>
+            
+            <label class="payment-option">
+              <input type="radio" name="payment" value="cod">
+              <div class="payment-card">
+                <div class="payment-info">
+                  <i data-feather="dollar-sign"></i>
+                  <div>
+                    <strong>COD</strong>
+                    <span>Bayar di Tempat</span>
+                  </div>
+                </div>
+                <div class="check-icon"></div>
+              </div>
+            </label>
+          </div>
+          
+          <div class="checkout-summary-box">
+            <h4>Ringkasan Pesanan</h4>
+            <div class="summary-list" id="checkout-summary-list">
+              <!-- Injected by JS -->
+            </div>
+            <div class="summary-total">
+              <span>Total Pembayaran</span>
+              <strong id="checkout-final-total">IDR 0</strong>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Step 3: Confirmation -->
+        <div class="checkout-step-content" data-step-content="3">
+          <div class="confirmation-animation">
+            <div class="checkmark">
+              <i data-feather="check"></i>
+            </div>
+            <h4>Pesanan Berhasil!</h4>
+            <p>Terima kasih telah berbelanja. Konfirmasi pesanan telah dikirim ke email Anda.</p>
+            <div class="order-id">
+              <span>Nomor Pesanan:</span>
+              <strong id="order-id">#KS20250001</strong>
+            </div>
+          </div>
+        </div>
+        
+        <div class="checkout-actions">
+          <button type="button" class="btn-secondary" id="prev-step" style="display: none;">Kembali</button>
+          <button type="button" class="btn-primary" id="next-step">Lanjutkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Back to Top -->
+  <button class="back-to-top" id="back-to-top" aria-label="Back to top">
+    <i data-feather="chevron-up"></i>
+  </button>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
